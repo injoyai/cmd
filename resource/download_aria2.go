@@ -40,8 +40,8 @@ func (aria2Downloader) Dependencies(op *Task) ([]string, error) {
 			return nil, errors.New("aria2 需要存在的本地 .torrent 普通文件")
 		}
 	}
-	if op.Name != "" || op.Cover || op.Coroutine != 0 || op.Retry >= 0 || op.Proxy() != "" {
-		return nil, errors.New("aria2 种子任务仅支持 --dir 和直连，不支持命名、覆盖、连接数及重试选项；可用 --proxy= 清除默认代理")
+	if op.Name != "" || op.Cover || op.Coroutine != 0 || op.Retry >= 0 {
+		return nil, errors.New("aria2 种子任务仅支持 --dir 和直连，不支持命名、覆盖、连接数及重试选项")
 	}
 	return []string{"aria2c"}, nil
 }
