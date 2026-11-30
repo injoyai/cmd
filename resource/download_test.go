@@ -610,6 +610,8 @@ func TestDownloadMediaFilename(t *testing.T) {
 		{"rtsp://example.com/live", "", "live.ts"},
 		{"rtmp://example.com/live", ".hidden", ".hidden.ts"},
 		{"https://example.com/video.m3u8?token=test", "saved", "saved.mkv"},
+		{"https://example.com/video.m3u8?token=test", "site.com 视频", "site.com 视频.mkv"},
+		{"https://example.com/video.m3u8?token=test", "视频.第一集", "视频.第一集.mkv"},
 		{"rtsp://example.com/live", "saved", "saved.ts"},
 		{"rtmp://example.com/live", "saved", "saved.ts"},
 	} {

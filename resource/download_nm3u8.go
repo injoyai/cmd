@@ -11,6 +11,14 @@ import (
 	"strings"
 )
 
+// videoFormatExtensions 是 --name 中会被视为输出格式的视频扩展名。
+var videoFormatExtensions = map[string]bool{
+	".mp4": true, ".webm": true, ".avi": true, ".mov": true, ".flv": true,
+	".ts": true, ".m4v": true, ".wmv": true, ".mpg": true, ".mpeg": true,
+	".m2ts": true, ".3gp": true, ".ogv": true, ".f4v": true, ".rmvb": true,
+	".asf": true, ".vob": true,
+}
+
 type nm3u8Downloader struct{}
 
 // Match 覆盖HLS、DASH和MSS，统一交给N_m3u8DL-RE处理。
@@ -34,10 +42,15 @@ func (nm3u8Downloader) Dependencies(op *Task) ([]string, error) {
 	if op.Coroutine < 0 || op.Coroutine > 2147483647 || op.Retry < -1 || op.Retry > 2147483647 {
 		return nil, errors.New("n-m3u8dl-re 并发数和重试次数超出范围")
 	}
-	if ext := filepath.Ext(op.Name); ext != "" && !strings.EqualFold(ext, ".mkv") {
-		return nil, errors.New("n-m3u8dl-re 输出 MKV，--name 请省略扩展名或使用 .mkv")
-	}
 	op.SetFilename("", ".mkv")
+	if ext := filenameExtension(op.Name); ext != "" && !strings.EqualFold(ext, ".mkv") {
+		if videoFormatExtensions[strings.ToLower(ext)] {
+			return nil, errors.New("n-m3u8dl-re 输出 MKV，--name 请省略扩展名或使用 .mkv")
+		}
+		//域名等名称中的点号不是输出格式，按完整名称追加 .mkv。
+		//SetFilename 会把带点的自定义名称当成已带扩展名而保留原名，这里直接指定最终名称。
+		op.filename = sanitizeFilename(op.Name + ".mkv")
+	}
 	if op.exists() {
 		return nil, nil
 	}
