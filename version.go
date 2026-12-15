@@ -17,6 +17,7 @@ type VersionInfo struct {
 // 已核对并排除早期版本号笔误；提交日期不代表正式发布日期。
 var (
 	versions = []VersionInfo{
+		{Version: "v1.6.8", Date: "2026-12-15", Details: "修复m3u8下载时将文件名中的点号误判为扩展名的问题,aria2种子任务忽略代理设置,更新AGENTS.md模板,移除内置GOLANG.md模板"},
 		{Version: "v1.6.7", Date: "2026-11-20", Details: "下载/安装不再重复输出开始与结束日志,运行诊断统一走stderr,完成结果统一走stdout"},
 		{Version: "v1.6.6", Date: "2026-11-15", Details: "HLS/DASH/MSS统一交由N_m3u8DL-RE下载并输出MKV,移除内置m3u8下载,TS合并兼容fMP4分片"},
 		{Version: "v1.6.5", Date: "2026-10-31", Details: "统一命令结果与运行日志输出,完善下载进度与依赖输出传递,修复安装提示和错误返回"},
