@@ -18,8 +18,6 @@ func getTemplateName(name string) string {
 		return "AGENTS.md"
 	case "dockerfile":
 		return "Dockerfile"
-	case "golang.md":
-		return "GOLANG.md"
 	case "build", "build.sh":
 		return "build.sh"
 	case "gitignore", ".gitignore":

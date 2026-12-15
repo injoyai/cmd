@@ -25,7 +25,6 @@ var initStaticFilesFull = map[string]string{
 	".gitignore":  ".gitignore",
 	"Dockerfile":  "docker/Dockerfile",
 	"AGENTS.md":   "AGENTS.md",
-	"GOLANG.md":   "docs/GOLANG.md",
 	"build.sh":    "scripts/build.sh",
 	"main.go":     "cmd/main.go",
 	"config.yaml": "config/config.yaml",
