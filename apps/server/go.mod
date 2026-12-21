@@ -1,4 +1,4 @@
-module github.com/injoyai/cmd/server
+module github.com/injoyai/cmd/apps/server
 
 go 1.25.0
 

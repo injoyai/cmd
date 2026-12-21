@@ -2,6 +2,8 @@ package main
 
 import (
 	"github.com/injoyai/base/chans"
+	"github.com/injoyai/cmd/apps/server/config"
+	"github.com/injoyai/cmd/apps/server/service"
 	"github.com/injoyai/conv"
 	"github.com/injoyai/conv/cfg"
 	"github.com/injoyai/goutil/g"
@@ -9,8 +11,6 @@ import (
 	"github.com/injoyai/goutil/oss/shell"
 	"github.com/injoyai/goutil/oss/tray"
 	"github.com/injoyai/logs"
-	"github.com/injoyai/cmd/server/config"
-	"github.com/injoyai/cmd/server/service"
 )
 
 const (

@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/injoyai/cmd/apps/server/edge"
+	"github.com/injoyai/cmd/apps/server/file"
 	"github.com/injoyai/conv"
 	"github.com/injoyai/conv/cfg"
 	"github.com/injoyai/goutil/frame/in/v3"
@@ -23,8 +25,6 @@ import (
 	"github.com/injoyai/ios/module/tcp"
 	"github.com/injoyai/ios/server"
 	"github.com/injoyai/logs"
-	"github.com/injoyai/cmd/server/edge"
-	"github.com/injoyai/cmd/server/file"
 )
 
 type Server struct {
