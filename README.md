@@ -66,6 +66,7 @@ i --help
 | --- | --- | --- |
 | 网络连接 | `dial` | 连接 TCP、UDP、WebSocket、MQTT、SSH、Redis、串口 |
 | 服务启动 | `server` | 启动 TCP、UDP、HTTP、WebSocket、WebDAV、文件服务等 |
+| Windows 托盘 | `i open server` | 启动 [In Server](server/README.md)，管理 UDP、HTTP 和 TDX 服务 |
 | 网络扫描 | `scan` | 扫描网卡、主机、端口、SSH、RTSP、串口、进程 |
 | 资源下载 | `download` / `dl` | 下载内置资源或任意 URL |
 | 安装升级 | `install` / `upgrade` | 安装工具、升级当前 `i` |
