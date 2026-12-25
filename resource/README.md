@@ -44,6 +44,8 @@ i install tdl -d=true
 | `--noticeEnable` | 下载完成后是否发送通知 |
 | `--noticeText` | 下载完成通知的内容 |
 
+由 `i` 命名的单文件下载，文件名含扩展名最多 255 个 UTF-8 字节。超长时按完整字符截短主文件名，保留最后一层扩展名，不添加哈希。截断后重名默认跳过，指定 `-d1` 或 `upgrade` 时覆盖。
+
 `i install` 支持 `--name`、`--download` 和 `--proxy`，保存目录固定为 `i` 所在目录。完整参数可查看 `i dl --help` 和 `i install --help`。
 
 可通过全局配置设置默认下载目录和代理：

@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/injoyai/goutil/oss"
 )
@@ -89,12 +90,26 @@ func sourceFilename(resource string) string {
 	return time.Now().Format("20060102150405")
 }
 
-// sanitizeFilename 把文件名中系统不允许的字符替换为下划线。
+// sanitizeFilename 替换非法字符，按 UTF-8 字节数限制文件名并保留扩展名。
 func sanitizeFilename(name string) string {
-	return strings.NewReplacer(
+	const maxBytes = 255
+	name = strings.NewReplacer(
 		`<`, "_", `>`, "_", `:`, "_", `"`, "_",
 		`/`, "_", `\`, "_", `|`, "_", `?`, "_", `*`, "_",
 	).Replace(name)
+	if len(name) <= maxBytes {
+		return name
+	}
+	ext := filenameExtension(name)
+	if len(ext) > maxBytes {
+		// 扩展名本身已超限，只能按完整文件名截断。
+		ext = ""
+	}
+	end := maxBytes - len(ext)
+	for end > 0 && !utf8.RuneStart(name[end]) {
+		end--
+	}
+	return name[:end] + ext
 }
 
 // resolveFilename 保留完整默认名称；只在需要转换格式或自定义名称缺后缀时处理扩展名。

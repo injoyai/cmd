@@ -191,6 +191,11 @@ func TestSanitizeFilename(t *testing.T) {
 		{`a<b>c:d"e|f?g*h`, "a_b_c_d_e_f_g_h"},
 		{`dir/name.zip`, "dir_name.zip"},
 		{`dir\name.zip`, "dir_name.zip"},
+		{strings.Repeat("a", 251) + ".mkv", strings.Repeat("a", 251) + ".mkv"},
+		{strings.Repeat("a", 252) + ".ZIP", strings.Repeat("a", 251) + ".ZIP"},
+		{strings.Repeat("字", 86), strings.Repeat("字", 85)},
+		{strings.Repeat("🎬", 64) + ".mkv", strings.Repeat("🎬", 62) + ".mkv"},
+		{"a." + strings.Repeat("b", 255), "a." + strings.Repeat("b", 253)},
 		{"", ""},
 	} {
 		if got := sanitizeFilename(tt.name); got != tt.want {

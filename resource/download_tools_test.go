@@ -147,6 +147,25 @@ func TestToolDownloadsAndOverwrite(t *testing.T) {
 	}
 }
 
+func TestDownloadLongMKVFilename(t *testing.T) {
+	testutil.InstallDownloadHelper(t, "ffmpeg")
+	testutil.InstallDownloadHelper(t, "N_m3u8DL-RE")
+	title := strings.Repeat("映像", 60)
+	op := &Config{Resource: "https://example.com/video.m3u8", Dir: t.TempDir(), Name: title + " | site.com"}
+	want := filepath.Join(op.Dir, strings.Repeat("映像", 41)+"映.mkv")
+	filename, exist, err := Download(t.Context(), op)
+	if err != nil || exist || filename != want {
+		t.Fatalf("Download = %q, %v, %v; want %q", filename, exist, err, want)
+	}
+	if data, err := os.ReadFile(want); err != nil || string(data) != "downloaded content" {
+		t.Fatalf("output = %q, %v", data, err)
+	}
+	op.Name = title + " 2"
+	if filename, exist, err := Download(t.Context(), op); err != nil || !exist || filename != want {
+		t.Fatalf("existing output = %q, %v, %v", filename, exist, err)
+	}
+}
+
 func TestToolFailureKeepsOldFile(t *testing.T) {
 	for _, tc := range []struct{ name, tool, input, output string }{
 		{"n-m3u8dl-re", "N_m3u8DL-RE", "https://example.com/video.mpd", "saved.mkv"},
