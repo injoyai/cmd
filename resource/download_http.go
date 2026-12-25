@@ -152,7 +152,7 @@ func downloadHTTPFile(ctx context.Context, client *http.Client, raw, filename st
 	if err := os.Chmod(f.Name(), mode); err != nil {
 		return n, err
 	}
-	return n, os.Rename(f.Name(), filename)
+	return n, renameDownload(ctx, f.Name(), filename)
 }
 
 type httpProgress struct {

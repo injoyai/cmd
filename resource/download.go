@@ -203,13 +203,24 @@ func finishDownloadFile(ctx context.Context, op *Task, output string) error {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if err := os.Rename(output, op.Filename()); err != nil {
+	if err := renameDownload(ctx, output, op.Filename()); err != nil {
 		return err
 	}
 	if err := os.RemoveAll(op.CacheDir); err != nil {
 		op.Errorf("警告: 下载完成, 缓存清理失败: %v\n", err)
 	}
 	return nil
+}
+
+func renameDownload(ctx context.Context, src, dst string) error {
+	err := os.Rename(src, dst)
+	for retry := 0; err != nil && retry < 10; retry++ {
+		if waitErr := WaitDownload(ctx, 500*time.Millisecond); waitErr != nil {
+			return waitErr
+		}
+		err = os.Rename(src, dst)
+	}
+	return err
 }
 
 func WaitDownload(ctx context.Context, delay time.Duration) error {

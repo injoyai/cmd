@@ -299,6 +299,37 @@ func TestMustDownloadStopsDuringRetryWait(t *testing.T) {
 	}
 }
 
+func TestFinishDownloadFileRetriesRename(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		op := newTestTask(t, &Config{Resource: "video.mkv", Dir: filepath.Join(t.TempDir(), "out")})
+		op.CacheDir = t.TempDir()
+		output := filepath.Join(op.CacheDir, "result.mkv")
+		if err := os.WriteFile(output, []byte("video"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		// 目标目录不可用时，重试耗尽后仍保留下载好的文件。
+		start := time.Now()
+		err := finishDownloadFile(t.Context(), op, output)
+		if !errors.Is(err, os.ErrNotExist) || time.Since(start) != 5*time.Second {
+			t.Fatalf("rename failure after %v: %v", time.Since(start), err)
+		}
+
+		time.AfterFunc(250*time.Millisecond, func() {
+			if err := os.Mkdir(op.Dir, 0755); err != nil {
+				t.Error(err)
+			}
+		})
+		start = time.Now()
+		if err := finishDownloadFile(t.Context(), op, output); err != nil || time.Since(start) != 500*time.Millisecond {
+			t.Fatalf("rename retry after %v: %v", time.Since(start), err)
+		}
+		if data, err := os.ReadFile(op.Filename()); err != nil || string(data) != "video" {
+			t.Fatalf("renamed file = %q, err = %v", data, err)
+		}
+	})
+}
+
 func TestDownloadWaitCancelsDelay(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
