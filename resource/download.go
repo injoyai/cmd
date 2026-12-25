@@ -214,8 +214,8 @@ func finishDownloadFile(ctx context.Context, op *Task, output string) error {
 
 func renameDownload(ctx context.Context, src, dst string) error {
 	err := os.Rename(src, dst)
-	for retry := 0; err != nil && retry < 10; retry++ {
-		if waitErr := WaitDownload(ctx, 500*time.Millisecond); waitErr != nil {
+	for retry := 0; err != nil && retry < 3; retry++ {
+		if waitErr := WaitDownload(ctx, time.Second); waitErr != nil {
 			return waitErr
 		}
 		err = os.Rename(src, dst)

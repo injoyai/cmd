@@ -311,7 +311,7 @@ func TestFinishDownloadFileRetriesRename(t *testing.T) {
 		// 目标目录不可用时，重试耗尽后仍保留下载好的文件。
 		start := time.Now()
 		err := finishDownloadFile(t.Context(), op, output)
-		if !errors.Is(err, os.ErrNotExist) || time.Since(start) != 5*time.Second {
+		if !errors.Is(err, os.ErrNotExist) || time.Since(start) != 3*time.Second {
 			t.Fatalf("rename failure after %v: %v", time.Since(start), err)
 		}
 
@@ -321,7 +321,7 @@ func TestFinishDownloadFileRetriesRename(t *testing.T) {
 			}
 		})
 		start = time.Now()
-		if err := finishDownloadFile(t.Context(), op, output); err != nil || time.Since(start) != 500*time.Millisecond {
+		if err := finishDownloadFile(t.Context(), op, output); err != nil || time.Since(start) != time.Second {
 			t.Fatalf("rename retry after %v: %v", time.Since(start), err)
 		}
 		if data, err := os.ReadFile(op.Filename()); err != nil || string(data) != "video" {
