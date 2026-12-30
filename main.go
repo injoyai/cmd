@@ -94,7 +94,7 @@ func newRootCommand() *cobra.Command {
 			Use:     "build",
 			Short:   "编译go代码",
 			Long:    "编译go代码",
-			Example: "i build -os=linux -arch=amd64",
+			Example: "i build --os=linux --arch=amd64 --upx=false",
 			Run:     handler.GoBuild,
 		},
 
@@ -113,7 +113,7 @@ func newRootCommand() *cobra.Command {
 			},
 			Use:     "http",
 			Short:   "发起HTTP请求",
-			Example: "i http https://localhost:8080/ping",
+			Example: "i http http://127.0.0.1:8081/ping",
 			Run:     handler.HTTP,
 		},
 
@@ -235,7 +235,7 @@ func newRootCommand() *cobra.Command {
 					},
 					Use:     "ssh",
 					Short:   "SSH连接",
-					Example: "i dial ssh 127.0.0.1 -r false",
+					Example: "i dial ssh 192.168.1.10:22 -u root",
 					Run:     handler.DialSSH,
 				},
 				{
@@ -523,7 +523,7 @@ func newRootCommand() *cobra.Command {
 			Use:     "download",
 			Short:   "下载资源",
 			Long:    "使用i download gui来打开图形化界面",
-			Example: "i download hfs",
+			Example: "i download agents --dir ./project",
 			Run:     handler.Download,
 		},
 
@@ -540,8 +540,8 @@ func newRootCommand() *cobra.Command {
 			},
 			Use:     "dl",
 			Short:   "下载资源(同download)",
-			Long:    "使用i dl http://xxx.com来下载资源",
-			Example: "i dl hfs",
+			Long:    "下载内置资源、项目模板或 URL，用法与 i download 相同",
+			Example: "i dl frpc",
 			Run:     handler.Download,
 		},
 
@@ -575,12 +575,12 @@ func newRootCommand() *cobra.Command {
 			Use:     "install",
 			Short:   "安装应用",
 			Long:    "安装应用,下载到i所在的目录",
-			Example: "i install hfs",
+			Example: "i install frps",
 			Run:     handler.Install,
 			Child: []*Command{
 				{
 					Use:     "go",
-					Short:   "安装go编译器",
+					Short:   "安装 Go 编译器（仅限 Linux）",
 					Example: "i install go 1.20",
 					Run:     handler.InstallGo,
 				},
@@ -590,8 +590,8 @@ func newRootCommand() *cobra.Command {
 		&Command{
 			Use:     "uninstall",
 			Short:   "卸载应用",
-			Long:    "卸载应用,删除i所在的目录的程序",
-			Example: "i uninstall hfs",
+			Long:    "按文件名删除 i 所在目录中的程序或命令链接，Windows 下请带上 .exe 后缀",
+			Example: "i uninstall frps",
 			Run:     handler.Uninstall,
 		},
 
@@ -736,7 +736,7 @@ func newRootCommand() *cobra.Command {
 			},
 			Use:     "text",
 			Short:   "文本操作",
-			Example: `i text "a.n.s.f" -set a=b`,
+			Example: `i text '{"a":1}' --set a=b`,
 			Run:     handler.Text,
 		},
 

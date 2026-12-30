@@ -39,8 +39,8 @@ i install tdl -d=true
 | `-n` / `--name` | 自定义保存名称；没有扩展名时补默认名称的最后一层后缀 |
 | `-d` / `--download` | 重新下载并覆盖已有目标，例如 `-d=true` |
 | `--proxy` | 代理地址，支持 HTTP、HTTPS、SOCKS5/SOCKS5H；显式空值 `--proxy=""` 表示本次直连 |
-| `-c` / `--coroutine` | N_m3u8DL-RE 分片并发使用上游默认值；gallery-dl 不支持 |
-| `--retry` | 首次尝试之外的重试次数；N_m3u8DL-RE 使用 `--download-retry-count`，其他下载器使用各自默认值；`0` 表示不重试 |
+| `-c` / `--coroutine` | 设置 N_m3u8DL-RE 的分片并发数（`--thread-count`），须为正整数。省略时使用工具默认值。gallery-dl 和 aria2 不支持该选项 |
+| `--retry` | 额外重试次数，传给 N_m3u8DL-RE 的 `--download-retry-count` 或 gallery-dl 的 `--retries`，`0` 表示不重试。aria2 不支持该选项。此参数不影响内置 HTTP 下载的临时故障重试 |
 | `--noticeEnable` | 下载完成后是否发送通知 |
 | `--noticeText` | 下载完成通知的内容 |
 
@@ -95,7 +95,9 @@ aria2 种子任务使用直连，按种子原始目录和文件名保存；不�
 
 macOS 需要已有 Homebrew；Linux 按顺序使用已有的 apt-get、dnf 或 yum，非 root 用户自动通过 sudo 执行，可在当前终端输入密码。安装失败会停止原任务并返回错误。
 
-发布包安装到指定目录；包管理器将程序及依赖安装到其标准位置，并在指定目录创建命令链接，支持 `--dir` 和 `--name`。已有目标默认复用，`-d=true` 重新执行包管理器安装并更新链接，具体版本由包管理器决定。`i uninstall` 只删除该命令链接；卸载系统包仍使用相应包管理器。
+`i dl` 和 `i download` 可用 `--dir` 指定目录，`i install` 固定使用 `i` 所在目录。两种方式都支持 `--name`。发布包直接安装到目标目录。使用包管理器时，程序和依赖安装到系统标准位置，目标目录只创建命令链接。
+
+已有目标默认复用。通过包管理器安装时，`-d=true` 会重新执行安装并更新链接，具体版本由包管理器决定。此时 `i uninstall` 只删除 `i` 所在目录中的命令链接。卸载系统包仍需使用相应包管理器。
 
 包管理器安装继承 `--proxy`，`--proxy=""` 清除代理环境变量；`proxy.ignore` 正则不作用于包管理器内部请求，其自身配置仍有效。
 
@@ -162,7 +164,9 @@ TS 合并按顺序连续读取分片，避免在分片边界丢失解码参数�
 | `mitmweb` | amd64、arm64 | amd64、arm64 | [mitmproxy 12.3.1](https://www.mitmproxy.org/downloads/#12.3.1/) |
 | `ffprobe` | amd64、arm64 | amd64、arm64 | [Shaka FFmpeg n8.1.2-1](https://github.com/shaka-project/static-ffmpeg-binaries/releases/tag/n8.1.2-1) |
 
-不支持的架构会在下载前报错。Linux 的 `frpc`、`frps` 使用上游 ARM 包，`nats-server` 使用 ARMv7 包；Linux arm/386 的资源包已有映射，但当前 CLI 暂不支持这两个目标的构建。Linux `adb`、`mitmweb` 等动态链接程序需要系统满足相应运行库要求。
+上表列出各工具提供的资源包架构。Linux 的 `frpc`、`frps` 使用上游 ARM 包，`nats-server` 使用 ARMv7 包。不支持的架构会在下载前报错。Linux `adb`、`mitmweb` 等动态链接程序需要系统满足相应运行库要求。
+
+`i` 的 Linux 安装脚本和自升级支持 `amd64`、`arm64` 和 `arm`（ARMv7）。`linux/386` 可从源码构建，需手动安装和更新。
 
 `nats` 下载的是 NATS 服务端，文件名为 `nats-server`。`swag` 使用 1.x 版本。
 

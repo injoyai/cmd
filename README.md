@@ -6,7 +6,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Go-1.25%2B-111111?style=for-the-badge&logo=go&logoColor=white" alt="Go Version" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-1f6feb?style=for-the-badge" alt="Platform" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-1f6feb?style=for-the-badge" alt="Platform" />
   <img src="https://img.shields.io/badge/Binary-i-2ea043?style=for-the-badge" alt="Binary" />
   <img src="https://img.shields.io/badge/Style-CLI%20Toolkit-cd5c08?style=for-the-badge" alt="Style" />
 </p>
@@ -24,7 +24,7 @@
 - 网络连接与服务调试：`dial`、`server`、`scan`、`forward`
 - 资源下载与安装升级：`download`、`dl`、`install`、`upgrade`
 - 文本与目录处理：`text`、`dir`、`base64`、`len`
-- 开发辅助：`http`、`build`、`crud`、`swag`
+- 开发辅助：`http`、`init go`、`build`、`swag`
 - 本地桌面工具：`push`、`speak`、`config`、`wake`、`gui`
 
 ---
@@ -43,11 +43,17 @@ sudo curl -sSL https://oss.002246.xyz/in-store/install.sh | sudo bash
 sudo wget -qO- https://oss.002246.xyz/in-store/install.sh | sudo bash
 ```
 
-### Go 安装
+### 使用 Go 安装
+
+需要 Go 1.25 或更高版本。
 
 ```shell
-go install github.com/injoyai/cmd/cmd/i@latest
+go install github.com/injoyai/cmd@latest
 ```
+
+运行 `go env GOBIN` 查看安装目录。若输出为空，安装目录是 `go env GOPATH` 所示路径下的 `bin` 目录。将该目录中新生成的 `cmd` 改名为 `i`（Windows 下将 `cmd.exe` 改名为 `i.exe`），并确保该目录已加入 `PATH`。
+
+已有源码时，也可以在仓库根目录运行 `go build -o i .`（Windows 下用 `go build -o i.exe .`），再将生成的程序放到 `PATH` 中的目录。
 
 ### 安装后验证
 
@@ -80,34 +86,42 @@ i --help
 
 ## 5 分钟上手
 
-### 1. 连接一个 TCP 服务
-
-```shell
-i dial tcp 127.0.0.1:8080
-```
-
-### 2. 起一个本地 TCP 服务
+### 1. 启动本地 TCP 服务
 
 ```shell
 i server tcp -p=8080
 ```
 
-### 3. 发一个 HTTP 请求
+### 2. 在另一个终端连接 TCP 服务
 
 ```shell
-i http https://localhost:8080/ping
+i dial tcp 127.0.0.1:8080
 ```
 
-### 4. 下载一个内置资源
+### 3. 测试本地 HTTP 服务
+
+在一个终端启动 HTTP 服务，保持它运行到第 5 步结束。
 
 ```shell
-i download hfs
+i server http -p=8081
 ```
 
-### 5. 直接下载一个 URL
+在另一个终端发送请求，预期返回 `200 OK`。
 
 ```shell
-i dl https://example.com/app.zip
+i http http://127.0.0.1:8081/ping
+```
+
+### 4. 下载内置的 AGENTS.md 模板
+
+```shell
+i download agents --dir ./project
+```
+
+### 5. 将 HTTP 响应保存为文件
+
+```shell
+i dl http://127.0.0.1:8081/ping -n ping.json
 ```
 
 ---
@@ -127,8 +141,8 @@ website    快速启动静态站点
 ### 资源管理
 
 ```text
-download   下载内置资源
-dl         下载 URL
+download   下载内置资源、项目模板或 URL
+dl         与 download 用法相同
 install    安装应用或依赖工具
 upgrade    升级 i 自身
 upload     上传资源到 MinIO
@@ -150,7 +164,7 @@ len        计算长度
 ```text
 http       命令行 HTTP 客户端
 build      跨平台构建 Go 程序
-crud       生成增删改查代码
+init go    初始化 Go 项目
 swag       生成 Swagger 文档
 push       推送通知 / 语音 / 弹窗
 speak      文字转语音
@@ -168,8 +182,10 @@ gui        用 GUI 打开网页
 ```shell
 i dial tcp 192.168.1.10:9000
 i dial websocket ws://127.0.0.1:8080/ws
-i dial ssh 192.168.1.10 -u root -p 22
+i dial ssh 192.168.1.10:22 -u root
 ```
+
+SSH 端口写在地址后面，省略时默认使用 `22`。`-p` / `--password` 用于指定密码，省略时会提示输入。
 
 ### 启动服务
 
@@ -191,10 +207,10 @@ i scan netstat -f 8080
 ### 下载与安装
 
 ```shell
-i download frp
+i download frpc
 i dl https://example.com/demo.tar.gz -n demo.tar.gz
 i dl https://example.com/video.mpd --dir ./videos
-i install go 1.20
+i install go 1.20  # 仅适用于 Linux
 i upgrade
 ```
 
@@ -202,11 +218,11 @@ i upgrade
 
 ```shell
 i dl https://example.com/demo.tar.gz upgrade  # 等同于末尾添加 -d1
-i download frp upgrade
-i install hfs upgrade
+i download frpc upgrade
+i install frps upgrade
 ```
 
-`upgrade` 在这里表示强制重新下载，不是版本号；其他第二个位置参数不会触发覆盖。Go 安装也支持 `i install go 1.20 upgrade`，用于重新下载安装脚本。
+其他第二个位置参数不会触发覆盖。Linux 上的 `i install go 1.20` 默认复用当前目录已有的 `install_go.sh`，加上 `upgrade` 则会用内置模板覆盖它。两种方式都会在运行后删除该脚本。
 
 下载和安装使用 `--proxy` 指定代理；未指定时读取全局 `proxy.addr` 或代理环境变量。需要本次直连时使用 `--proxy=""`，例如 `i dl https://example.com/file.zip --proxy=""`。
 
@@ -228,9 +244,11 @@ i dir ./ -r old=new
 ```shell
 i http https://httpbin.org/get
 i http https://httpbin.org/post -m POST -b '{"name":"test"}'
-i build -os=linux -arch=amd64
+i build --os=linux --arch=amd64 --upx=false
 i swag -g ./main.go
 ```
+
+`i build` 在当前 Go 项目中运行。上例生成 `<当前目录名>_linux_amd64`，并关闭默认启用的 UPX 压缩。
 
 ### 通知与配置
 
