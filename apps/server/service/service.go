@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/injoyai/cmd/apps/server/edge"
-	"github.com/injoyai/cmd/apps/server/file"
 	"github.com/injoyai/conv"
 	"github.com/injoyai/conv/cfg"
 	"github.com/injoyai/goutil/frame/in/v3"
@@ -83,28 +82,6 @@ func (this *Server) HTTP(ctx context.Context, port int) error {
 				Type: "shell",
 				Data: r.URL.Query().Get("cmd"),
 			}
-
-		case "/file", "/files":
-			files := []*file.File(nil)
-			err := r.ParseMultipartForm(32 << 20)
-			in.CheckErr(err)
-			for filename, fs := range r.MultipartForm.File {
-				for _, f := range fs {
-					func() {
-						fileReader, err := f.Open()
-						in.CheckErr(err)
-						defer fileReader.Close()
-						bs, err := io.ReadAll(fileReader)
-						in.CheckErr(err)
-						files = append(files, &file.File{
-							Filename: filename,
-							Data:     bs,
-						})
-					}()
-					break
-				}
-			}
-			msg.Data = files
 
 		default:
 			defer r.Body.Close()
@@ -211,9 +188,6 @@ func (this *Server) deal(from string, msg *types.Message) (err error) {
 
 	case "shell":
 		err = shell.Run(conv.String(data))
-
-	case "deploy", "file", "files":
-		err = file.Do(data)
 
 	case "notice.voice":
 		err = notice.DefaultVoice.Speak(conv.String(data))

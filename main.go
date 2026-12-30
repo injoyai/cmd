@@ -252,19 +252,6 @@ func newRootCommand() *cobra.Command {
 				},
 				{
 					Flag: []*Flag{
-						{Name: "source", Memo: "源头"},
-						{Name: "target", Memo: "目标"},
-						{Name: "shell", Memo: "脚本"},
-						{Name: "restart", Memo: "重新运行,当类型是deploy时,默认为true"},
-						{Name: "type", Memo: "类型(deploy,file,shell)"},
-					},
-					Use:     "deploy",
-					Short:   "Deploy连接",
-					Example: "i dial deploy 127.0.0.1 -r false",
-					Run:     handler.DialDeploy,
-				},
-				{
-					Flag: []*Flag{
 						{Name: "addr", Short: "a", Memo: "服务地址"},
 						{Name: "key", Short: "k", Memo: "唯一标识"},
 						{Name: "type", Memo: "连接类型"},
@@ -388,12 +375,6 @@ func newRootCommand() *cobra.Command {
 					Short:   "Proxy服务",
 					Example: "i server proxy 80->8080 -p=7000",
 					Run:     handler.ProxyServer,
-				},
-				{
-					Use:     "deploy",
-					Short:   "部署服务",
-					Example: "i server deploy",
-					Run:     handler.DeployServer,
 				},
 				{
 					Use:     "livego",

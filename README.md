@@ -124,7 +124,7 @@ forward    端口转发
 website    快速启动静态站点
 ```
 
-### 下载与部署
+### 资源管理
 
 ```text
 download   下载内置资源

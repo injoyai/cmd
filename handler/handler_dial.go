@@ -42,7 +42,6 @@ const (
 	DialTypeMQTT      = "mqtt"
 	DialTypeSSH       = "ssh"
 	DialTypeSerial    = "serial"
-	DialTypeDeploy    = "deploy"
 	DialTypeNPS       = "nps"
 	DialTypeFrp       = "frp"
 	DialTypeProxy     = "proxy"
@@ -87,8 +86,6 @@ func Dial(cmd *cobra.Command, args []string, flags *Flags) error {
 		return DialSSH(cmd, args, flags)
 	case DialTypeSerial:
 		return DialSerial(cmd, args, flags)
-	case DialTypeDeploy:
-		return DialDeploy(cmd, args, flags)
 	case DialTypeNPS:
 		return DialNPS(cmd, args, flags)
 	case DialTypeFrp:
@@ -281,13 +278,6 @@ func DialRedis(cmd *cobra.Command, args []string, flags *Flags) error {
 		}
 		fmt.Fprintln(out, conv.String(value))
 	}
-}
-
-func DialDeploy(cmd *cobra.Command, args []string, flags *Flags) error {
-	if len(args) == 0 {
-		return fmt.Errorf("未填写连接地址")
-	}
-	return deployClient(args[0], flags, cmd.OutOrStdout())
 }
 
 func DialDeal(c *client.Client, flags *Flags) {
